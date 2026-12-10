@@ -63,6 +63,7 @@ B2B 서비스 설계 시 기획자와 함께 시장조사를 통해 불필요한
       <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"/>
       <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white"/>
       <img src="https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white"/>
+      <img src="https://img.shields.io/badge/Flyway-CC0200?style=for-the-badge&logo=flyway&logoColor=white"/>
     </td>
   </tr>
   <tr>
@@ -82,6 +83,7 @@ B2B 서비스 설계 시 기획자와 함께 시장조사를 통해 불필요한
       <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white"/>
       <img src="https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white"/>
       <img src="https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black"/>
+      <img src="https://img.shields.io/badge/Testcontainers-2E2E2E?style=for-the-badge&logo=docker&logoColor=white"/>
     </td>
   </tr>
 </table>
@@ -102,33 +104,49 @@ B2B 서비스 설계 시 기획자와 함께 시장조사를 통해 불필요한
 
 ## 📚 Projects
 
-### 🗺️ 지방어때 — 청년 지방 이주 도우미 플랫폼
-> `Contest → 운영 중` 🥇 KISA 시큐어 코딩 경진대회 최우수상 | 2025.09 ~ 2025.11, 2026.08 ~ 운영 중
+### 📺 RainbowTV — 라이브 TV·VOD OTT 플랫폼
+> `Company Project` | 2026.09 ~ 2026.12
 
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/SDDsmash/smash_backend)
-[![Live](https://img.shields.io/badge/Live-jibang.site-00C851?style=flat-square)](https://jibang.site)
+[![App Store](https://img.shields.io/badge/App_Store-0D96F6?style=flat-square&logo=appstore&logoColor=white)](https://apps.apple.com/kr/app/%EB%A0%88%EC%9D%B8%EB%B3%B4%EC%9A%B0tv/id6479234249)
+[![Google Play](https://img.shields.io/badge/Google_Play-414141?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.cmb.rainbowtv)
 
-고용24·국토부·LOCALDATA 등 공공/민간 OpenAPI를 통합해 청년 지방 이주에 필요한 일자리·주거·정책 정보를 제공. 264개 시군구 정책 21,953건, 229개 지역 인프라 통계 3,664건을 일일 배치로 수집·적재
+라이브 채널·VOD·구독·이커머스 등 83개 도메인을 하나의 Spring Boot API 서버로 운영하는 모바일·TV·웹 OTT 서비스. 신규 5개 도메인의 백엔드 설계·구현·테스트 담당 *(사내 프로젝트로 소스코드 비공개)*
 
-- 외부 정책 API 일시 실패를 빈 목록으로 오인하던 구조를 **성공/실패 구분 결과 타입 + 지수 백오프 재시도**로 전환 → 적재 **1,056 → 21,953건** 정정, 수집 실패율 **0.47%**
-- `(stat_month, sigungu_code)` 인덱스 + 쿼리 필터링으로 상세 조회 읽는 행 **3,432 → 13**, cost **118 → 4.55**
-- 레이어드 → **DDD 헥사고날** 순차 이관 (동작 변화 0) — @Entity 13개 도메인 분리, Aggregate 참조를 코드값으로 바꿔 N+1 구조적 제거
-- **Actuator → Prometheus → Grafana** 관측 스택 + 커스텀 지표로 API 예산 초과·외부 호출 실패 실시간 감지
-- 채용 API 사업자등록 제약 → 이용약관 검토 후 크롤링 기각, EIS 고용통계로 전환해 **119,700행** 적재 및 구인배수 지표로 대도시 편향 보정
-- `Spring Boot 3` `Spring Batch` `MySQL` `Redis` `Oracle Cloud` `Docker` `Prometheus` `Grafana`
+- 3주 동안 main Java **509개 파일** 신규·수정, 테스트 메서드 **1,722개** 작성. 5개 도메인의 프론트(CMS·앱 화면)도 Claude Code로 직접 구현하고 모바일·TV 앱을 E2E로 검증
+- 선착순 룰렛을 **미리 섞어 둔 결과 꺼내기 + 이벤트 행 잠금 + DB UNIQUE 점유**로 설계 → 결과 3개에 기기 8곳이 동시 참여해도 정확히 3명만 추첨, 중복 0건
+- 등급 산정 배치의 실행 겹침을 **DB lease + fence token**으로 거부. 동시성 테스트에서 찾은 `INSERT IGNORE` 공유 잠금 교착을 `ON DUPLICATE KEY UPDATE`로 제거 → 4+4 동시 출발 × 10회에서 매번 lease 1개, 교착 0건
+- 믿을 수 없는 영상 변환 콜백(중복·지연·미도착)을 **4단계 검증 + 행 잠금**으로 한 번만 반영하고, 미도착은 타임아웃 스케줄러로 정리
+- `Java 17` `Spring Boot 3.5` `JPA·QueryDSL` `MySQL` `Flyway` `AWS S3·CloudFront` `Testcontainers`
 
 ---
 
 ### 🛡️ StoreGuard — 지능형 CCTV 기반 소상공인 보안 감지 시스템
 > `Company Project` | 2026.07 ~ 2026.09
 
-CCTV 이벤트·동선·장애를 감지·집계해 점주·운영자에게 대시보드·리포트·푸시로 제공하는 백엔드 API 서버 *(사내 프로젝트로 소스코드 비공개)*
+매장 CCTV·엣지 장비가 보내는 정보를 받아 운영자와 점주에게 실시간 관제·장애 신고·리포트·대시보드·히트맵을 제공하는 백엔드 API 서버 *(사내 프로젝트로 소스코드 비공개)*
 
-- AES-GCM 암호화된 휴대폰 번호의 부분 일치 검색을 위해 **HMAC-SHA256 n-gram blind index** 구축 + 키 교체용 재암호화 러너 → 풀스캔 **337ms → 171µs**
-- 비밀번호 변경 후에도 잔존하던 JWT AccessToken을 **계정 단위 컷오프 컬럼**(같은 트랜잭션, 조건부 update)으로 폐기 → 생존 창 **3,600초 → 0초**
-- 다중 인스턴스 cache stampede를 **Redis 소유 토큰 락 + Lua compare-and-delete**로 해결 → 동시 요청 64건에 집계 **1회**, 락 오삭제 **20/20 → 0/20**
-- FCM 알림 모듈을 유형 축·수단 축 **SPI 2축 구조**로 분리해 코어 수정 없이 확장, 주소 해석 배치화로 1,000건 기준 **약 51배 개선** → 사내 공용 라이브러리화
+- 캐시 만료 순간의 중복 집계를 **Redis 분산락**으로 차단. 코드 리뷰에서 고정값 락이 다른 서버의 락을 지우는 버그를 찾아 **UUID + Lua compare-and-delete**로 교체 → 동시 요청 64건에 집계 **1회**, 락 오삭제 **20/20 → 0/20** (집계 0.4초 이하, 로컬 재측정)
+- AES-256/GCM으로 암호화된 연락처를 번호 일부로 검색하도록 **HMAC-SHA256 n-gram 블라인드 인덱스** 구축 → 전체 복호화 **425ms → 1.1ms** (10만 유저, 로컬 재측정)
+- 비밀번호 변경 시 **계정 기준 시각 + 세션 상태 2계층 가드**로 Access Token을 즉시 무효화 → 탈취 토큰 유효 창 **최대 1시간 → 즉시 차단**
+- 알림 발송을 "무엇을 보낼지 / 어떻게 보낼지" **SPI 2축**으로 분리하고 기기별 발송 결과·무효 토큰 회수를 구현, 사내 라이브러리(`notification-module`)로 추출 → 수신자 1,000명 주소 조회 **약 136배** 개선
 - `Spring Boot 4.1` `Java 17` `MySQL` `Redis` `FCM`
+
+---
+
+### 🗺️ 지방어때 — 청년 지방 이주 도우미 플랫폼
+> `Contest → 운영 중` 🥇 KISA 시큐어 코딩 경진대회 최우수상 | 2025.09 ~ 2025.11, 2026.08 ~ 운영 중
+
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/SDDsmash/smash_backend)
+[![Live](https://img.shields.io/badge/Live-jibang.site-00C851?style=flat-square)](https://jibang.site)
+
+국토부·KOSIS·LOCALDATA·온통청년 등 공공 OpenAPI와 OpenAI를 통합해 청년 지방 이주에 필요한 일자리·주거·정책 정보를 제공. 264개 시군구 정책 21,953건, 229개 지역 인프라 통계 3,664건을 일일 배치로 수집·적재
+
+- 외부 API 일시 오류를 "0건"으로 처리해 정상 정책을 지우던 수집 구조를 **실패/0건 구분 결과 타입 + 재시도 범위 조정**(5xx·429만 지수 백오프, 4xx 즉시 포기, 호출 간격 1초)으로 전환 → 오류가 나도 기존 데이터 보존, 실제 적재량 **21,953건**·실패율 **0.47%** 처음 확인
+- `(stat_month, sigungu_code)` 인덱스 + 쿼리 필터링으로 상세 조회가 읽는 행 **3,432 → 13**, cost **118 → 4.55**
+- 레이어드 → **DDD 헥사고날** 순차 이관 (테이블·동작 변화 없음) → 엔티티 간 객체 참조 **11곳 → 0**, 이관 뒤 구현체 하나뿐인 유스케이스 인터페이스 **14개** 삭제
+- **Actuator → Prometheus → Grafana** 관측 스택 + 커스텀 지표로 API 예산 초과·외부 호출 실패 실시간 감지
+- 채용 API 사업자등록 제약 → 이용약관 검토 후 크롤링 기각, EIS 고용통계로 전환해 **119,700행** 적재 및 구인배수 지표로 대도시 편향 보정
+- `Spring Boot 3` `Spring Batch` `MySQL` `Redis` `Oracle Cloud` `Docker` `Prometheus` `Grafana`
 
 ---
 
